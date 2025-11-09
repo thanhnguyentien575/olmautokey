@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kích hoạt OLM Hack Key</title>
+    <style>
+        /* CSS Căn bản */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e6f7ff 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h2 {
+            color: #007bff;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #218838;
+            transform: translateY(-1px);
+        }
+        #status-message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            min-height: 30px; /* Giữ chỗ để tránh nhảy layout */
+        }
+        #status-message a {
+            color: #ff4500;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        #status-message a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🔑 Kích Hoạt OLM Full Answer</h2>
+        <form id="activate-form">
+            <div class="form-group">
+                <label for="key-input">Nhập Key Kích Hoạt:</label>
+                <input type="text" id="key-input" name="key" placeholder="Nhập Key của bạn vào đây" required>
+            </div>
+            <button type="submit">Kích Hoạt Script</button>
+        </form>
+        <div id="status-message"></div>
+        
+        <p style="margin-top: 30px; font-size: 0.9em; color: #888;">Sau khi Key hợp lệ, Script sẽ tự động được tải về để Tampermonkey cài đặt.</p>
+    </div>
+
+    <script>
+        document.getElementById('activate-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const key = document.getElementById('key-input').value.trim();
+            const statusElement = document.getElementById('status-message');
+
+            if (!key) {
+                statusElement.textContent = 'Vui lòng nhập Key kích hoạt.';
+                statusElement.style.color = 'orange';
+                return;
+            }
+
+            statusElement.textContent = 'Đang kiểm tra Key... Vui lòng đợi.';
+            statusElement.style.color = '#007bff';
+
+            // Lấy domain hiện tại của Vercel (ví dụ: https://[Your-Domain].vercel.app)
+            const vercelDomain = window.location.origin;
+            
+            try {
+                // Gửi Key đến Serverless Function
+                const response = await fetch(`${vercelDomain}/api/check?key=${key}`, {
+                    method: 'GET'
+                });
+
+                if (response.ok) {
+                    // Key Hợp Lệ
+                    statusElement.innerHTML = '✅ Key hợp lệ! Đang tự động tải Script. Vui lòng **Chấp nhận Cài đặt** Script.';
+                    statusElement.style.color = 'green';
+                    
+                    // Lấy nội dung file UserScript dưới dạng Blob
+                    const scriptBlob = await response.blob();
+                    
+                    // Tạo một URL tạm thời cho Tampermonkey cài đặt
+                    const scriptUrl = URL.createObjectURL(scriptBlob);
+
+                    // **BƯỚC CHUYỂN HƯỚNG ĐỂ CÀI ĐẶT**
+                    // Chuyển hướng trình duyệt để Tampermonkey bắt link và hiển thị hộp thoại cài đặt.
+                    setTimeout(() => {
+                        window.location.href = scriptUrl;
+                    }, 1500); // Đợi 1.5 giây để người dùng đọc thông báo
+
+                    // **HIỂN THỊ HƯỚNG DẪN SAU KHI CÀI ĐẶT XONG**
+                    // Sau khi người dùng cài đặt, họ cần được hướng dẫn vào OLM
+                    // Vì chúng ta đã chuyển hướng, đoạn code này sẽ không chạy, nhưng là logic hướng dẫn:
+                    
+                    // Note: Đoạn này chỉ là hướng dẫn lý thuyết vì trang sẽ bị chuyển hướng.
+                    // Việc cài đặt sẽ diễn ra ở tab mới.
+                    
+                } else {
+                    // Key Không Hợp Lệ
+                    const errorText = await response.text();
+                    statusElement.textContent = `❌ Lỗi: ${errorText}`;
+                    statusElement.style.color = 'red';
+                }
+            } catch (error) {
+                console.error('Lỗi kết nối:', error);
+                statusElement.textContent = '❌ Lỗi kết nối đến máy chủ. Vui lòng thử lại.';
+                statusElement.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>
